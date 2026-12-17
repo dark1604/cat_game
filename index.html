@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LEGO МЯВ — 3D Гра</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 2D/3D HUD & Screen Overlays -->
+    <div id="ui-root">
+      <!-- 1. LOADING SCREEN (1.jpg) -->
+      <section id="screen-loading" class="screen active">
+        <div class="loading-center">
+          <div class="loading-title">Загрузка<span class="loading-dots">...</span></div>
+          <div class="lego-progress-track">
+            <div id="loading-bar-fill" class="lego-progress-fill"></div>
+          </div>
+          <div class="loading-subtitle">Збираємо LEGO-котика та метеликів...</div>
+        </div>
+      </section>
+
+      <!-- 2. MAIN MENU (2.jpg) -->
+      <section id="screen-menu" class="screen">
+        <div class="menu-top-bar">
+          <div class="coin-pill" title="Клубочки-монети">
+            <span class="yarn-dot"></span>
+            <span id="menu-coins">0</span>
+          </div>
+          <div class="menu-controls-right">
+            <button id="btn-sound" class="icon-btn" title="Звук">🔊</button>
+          </div>
+        </div>
+
+        <div class="menu-layout">
+          <div class="menu-cat-spacer">
+            <div class="cat-speech-bubble" id="cat-bubble">Мяв! 🐾</div>
+          </div>
+
+          <nav class="menu-nav">
+            <h1 class="game-logo">
+              <span class="logo-lego">lego</span>
+              <span class="logo-meow">мяв</span>
+            </h1>
+
+            <div class="menu-buttons">
+              <button class="lego-btn btn-play" data-action="play">
+                <span class="btn-studs"><i></i><i></i><i></i><i></i></span>
+                <span class="btn-label">Грати</span>
+              </button>
+              <button class="lego-btn btn-quests" data-action="quests">
+                <span class="btn-studs"><i></i><i></i><i></i><i></i></span>
+                <span class="btn-label">Завдання</span>
+                <span id="quests-badge" class="notif-badge hidden">!</span>
+              </button>
+              <button class="lego-btn btn-skins" data-action="skins">
+                <span class="btn-studs"><i></i><i></i><i></i><i></i></span>
+                <span class="btn-label">Скіни</span>
+              </button>
+              <button class="lego-btn btn-index" data-action="index">
+                <span class="btn-studs"><i></i><i></i><i></i><i></i></span>
+                <span class="btn-label">Індекс</span>
+              </button>
+              <button class="lego-btn btn-exit" data-action="exit">
+                <span class="btn-studs"><i></i><i></i><i></i><i></i></span>
+                <span class="btn-label">Вийти</span>
+              </button>
+            </div>
+
+            <div class="level-quick-select">
+              <div class="level-select-top">
+                <span class="level-select-label">Світ LEGO-виміру:</span>
+                <span id="level-biome-badge" class="level-biome-badge">Туманний ліс</span>
+              </div>
+              <div id="level-pills" class="level-pills"></div>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <!-- 2.5. LEGO PORTAL INTRO CUTSCENE -->
+      <section id="screen-cutscene" class="screen">
+        <div class="cinema-bar top"></div>
+        <button id="btn-skip-cutscene" class="skip-cutscene-btn">Пропустити ⏭</button>
+        <div id="cutscene-flash" class="cutscene-flash"></div>
+        <div class="cinema-bar bottom">
+          <div id="cutscene-subtitle" class="cutscene-subtitle">Відкрився таємничий LEGO-портал...</div>
+        </div>
+      </section>
+
+      <!-- 3. SKINS SCREEN (3.jpg - Galaxy background) -->
+      <section id="screen-skins" class="screen">
+        <button class="close-x-btn" data-action="menu" title="Назад">✕</button>
+        <div class="screen-header-floating">
+          <h2>Скіни котика</h2>
+          <div class="coin-pill">
+            <span class="yarn-dot"></span>
+            <span id="skins-coins">0</span>
+          </div>
+        </div>
+        <div class="skins-footer">
+          <div id="skins-carousel" class="skins-carousel"></div>
+          <div class="skin-selected-bar">
+            <div class="skin-info">
+              <div id="skin-active-name" class="skin-active-name">Каліко</div>
+              <div id="skin-active-desc" class="skin-active-desc">Класичний LEGO-котик</div>
+            </div>
+            <button id="btn-skin-action" class="lego-btn btn-play btn-sm">
+              <span class="btn-label">Обрано</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. INDEX / ENCYCLOPEDIA SCREEN (4.jpg - Sky gradient) -->
+      <section id="screen-index" class="screen">
+        <button class="close-x-btn dark" data-action="menu" title="Назад">✕</button>
+        <div class="index-wrapper">
+          <div class="index-header">
+            <h2>Індекс крилаток</h2>
+            <p id="index-progress-text">Відкрито: 0 / 7</p>
+          </div>
+          <div id="index-grid" class="index-grid"></div>
+        </div>
+      </section>
+
+      <!-- 5. QUESTS MODAL SCREEN (Завдання) -->
+      <section id="screen-quests" class="screen">
+        <button class="close-x-btn" data-action="menu" title="Назад">✕</button>
+        <div class="quests-panel">
+          <div class="quests-header">
+            <h2>Завдання</h2>
+            <div class="coin-pill">
+              <span class="yarn-dot"></span>
+              <span id="quests-coins">0</span>
+            </div>
+          </div>
+          <div id="quests-list" class="quests-list"></div>
+        </div>
+      </section>
+
+      <!-- 6. GAMEPLAY HUD (5.jpg - 8.jpg & 10.jpg Boss) -->
+      <section id="screen-game" class="screen">
+        <div class="hud-top">
+          <div class="hud-left">
+            <button id="btn-pause" class="hud-icon-btn" title="Меню">☰</button>
+            <div class="hud-chip">
+              <span id="hud-level-name">Рівень 1</span>
+            </div>
+            <div class="hud-hearts" id="hud-hearts"></div>
+          </div>
+
+          <div class="hud-right">
+            <div id="hud-yarn-chip" class="hud-chip" title="Клубочки для атаки (збирай на рівні!)">
+              <span>🧶</span>
+              <span id="hud-yarn">3</span>
+            </div>
+            <div class="hud-chip" title="Зібрані монетки на рівні">
+              <span>🪙</span>
+              <span id="hud-coins">0/0</span>
+            </div>
+            <div class="hud-chip">
+              <span>🦋</span>
+              <span id="hud-remaining">0/3</span>
+            </div>
+            <div class="hud-chip">
+              <span>⭐</span>
+              <span id="hud-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boss Health Bar (10.jpg: "синя крилатка" + red bar) -->
+        <div id="boss-hud" class="boss-hud hidden">
+          <div id="boss-name" class="boss-name">синя крилатка</div>
+          <div class="boss-bar-track">
+            <div id="boss-bar-fill" class="boss-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Floating combo/hit feedback -->
+        <div id="hud-toast" class="hud-toast hidden"></div>
+
+        <!-- Controls Hint -->
+        <div id="controls-hint" class="controls-hint">
+          <span>A D / ⬅️ ➡️ — біг</span>
+          <span>•</span>
+          <span>W / ⬆️ (×2) — подвійний стрибок</span>
+          <span>•</span>
+          <span>Клік / Пробіл — клубок 🧶</span>
+        </div>
+
+        <!-- Mobile / Touch Buttons -->
+        <div class="touch-controls">
+          <button id="touch-left" class="touch-btn">◀</button>
+          <button id="touch-right" class="touch-btn">▶</button>
+          <button id="touch-jump" class="touch-btn">▲</button>
+          <button id="touch-shoot" class="touch-btn shoot">🧶</button>
+        </div>
+      </section>
+
+      <!-- 7. VICTORY SCREEN (9.jpg) -->
+      <section id="screen-victory" class="screen">
+        <div class="victory-box">
+          <h2 class="victory-title">Ви виграли!</h2>
+          <div id="victory-stars" class="victory-stars">⭐⭐⭐</div>
+          <div id="victory-stats" class="victory-stats"></div>
+          <div class="victory-buttons">
+            <button id="btn-next-level" class="victory-text-btn next-btn" data-action="next-level">
+              Наступний рівень
+            </button>
+            <button class="victory-text-btn menu-btn" data-action="menu">
+              Головне меню
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. DEFEAT / RETRY OVERLAY -->
+      <section id="screen-gameover" class="screen">
+        <div class="victory-box">
+          <h2 class="gameover-title">Ой! Мяв...</h2>
+          <p class="gameover-sub">Крилатки виявилися занадто спритними!</p>
+          <div class="victory-buttons">
+            <button class="victory-text-btn next-btn" data-action="retry">
+              Спробувати ще
+            </button>
+            <button class="victory-text-btn menu-btn" data-action="menu">
+              Головне меню
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. EXIT / SLEEPY CAT SCREEN -->
+      <section id="screen-exit" class="screen">
+        <div class="victory-box">
+          <h2 class="exit-title">До зустрічі! 🐾</h2>
+          <p class="gameover-sub">LEGO-котик пішов дрімати на сонечку...</p>
+          <div class="victory-buttons">
+            <button class="victory-text-btn next-btn" data-action="menu">
+              Повернутися в гру
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
